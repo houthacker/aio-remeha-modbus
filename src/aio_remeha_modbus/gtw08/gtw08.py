@@ -57,6 +57,18 @@ ALL = (*READINGS, *SETTINGS)
 _LOGGER = logging.getLogger(__name__)
 
 
+def is_gtw08(board: DeviceBoard) -> bool:
+    """Return whether the given device board is a GTW-08."""
+
+    if board.board_category is not None:
+        return (
+            board.board_category.type is DeviceBoardType.GATEWAY
+            and board.board_category.generation == 0x08
+        )
+
+    return False
+
+
 class GTW08(Device):
     """Represents a GTW-08 modbus gateway."""
 
@@ -138,13 +150,7 @@ class GTW08(Device):
                 board for board in system_discovery_table.device_boards if board.is_mainboard()
             ]
             gtw08_board = next(
-                iter([
-                    board
-                    for board in system_discovery_table.device_boards
-                    if board.board_category
-                    and board.board_category.type is DeviceBoardType.GATEWAY
-                    and board.board_category.generation == 0x08
-                ]),
+                iter([board for board in system_discovery_table.device_boards if is_gtw08(board)]),
                 None,
             )
             if not main_boards:
@@ -192,12 +198,7 @@ class GTW08(Device):
         mainboards = [board for board in self.discovery_table.device_boards if board.is_mainboard()]
         mainboard = mainboards[0] if mainboards else None
         gateway = next(
-            iter([
-                board
-                for board in self.discovery_table.device_boards
-                if board.board_category is not None
-                and board.board_category.type is DeviceBoardType.GATEWAY
-            ]),
+            iter([board for board in self.discovery_table.device_boards if is_gtw08(board)]),
             None,
         )
 
