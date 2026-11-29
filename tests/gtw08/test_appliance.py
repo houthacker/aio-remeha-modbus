@@ -149,7 +149,7 @@ async def test_appliance(remeha_modbus_unit: MockModbusUnit):
     assert appliance.cooling_energy_delivery == 0
     assert appliance.backup_energy_delivery == 0
     assert appliance.pump_speed == 5.0
-    assert appliance.actual_produced_power == 6562
+    assert appliance.actual_produced_power == 6.562
     assert appliance.cop_calculated == 3.2
     assert appliance.blocking_input_1_activation is BlockingInputActivation.OPEN
     assert appliance.blocking_input_2_activation is BlockingInputActivation.CLOSED
