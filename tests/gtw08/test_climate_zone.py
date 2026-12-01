@@ -975,6 +975,13 @@ async def test_climate_zone_set_room_setpoint_out_of_range(
             15.0,
             id="base_reduced_CP220",
         ),
+        pytest.param(
+            "async_set_heating_curve_base_reduced",
+            "heating_curve_base_reduced",
+            676,
+            75.0,
+            id="base_reduced_CP220_upper_limit",
+        ),
     ],
 )
 async def test_climate_zone_set_heating_curve(
@@ -990,6 +997,30 @@ async def test_climate_zone_set_heating_curve(
     assert unit.holding[register] == round(value * 10)
     await zone.async_update()
     assert getattr(zone, field) == value
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("value", [14.9, 75.1, -1.0])
+@pytest.mark.parametrize(
+    "setter",
+    [
+        pytest.param("async_set_heating_curve_base_comfort", id="base_comfort_CP210"),
+        pytest.param("async_set_heating_curve_base_reduced", id="base_reduced_CP220"),
+    ],
+)
+async def test_climate_zone_set_heating_curve_base_out_of_range(
+    gtw_08: GTW08, setter: str, value: float
+):
+    """Test that heating curve base temperatures outside of 15 - 75 °C are refused and not written."""
+
+    zone = gtw_08.zones[0]
+    unit = get_modbus_unit(gtw_08)
+    before = dict(unit.holding)
+
+    with pytest.raises(ValueError, match=r"\S"):
+        await getattr(zone, setter)(value)
+
+    assert unit.holding == before
 
 
 @pytest.mark.asyncio

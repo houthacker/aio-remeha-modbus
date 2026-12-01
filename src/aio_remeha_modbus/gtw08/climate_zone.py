@@ -26,7 +26,7 @@ from aio_remeha_modbus.gtw08.time_program import (
     TimeslotActivity,
     TimeslotSetpointType,
 )
-from aio_remeha_modbus.helpers.fields import int16, nullable_binary, uint8, uint16
+from aio_remeha_modbus.helpers.fields import float10_range, int16, nullable_binary, uint8, uint16
 from aio_remeha_modbus.helpers.gtw08 import (
     TimeOfDay,
     day_schedule_start_address,
@@ -311,10 +311,14 @@ class ClimateZone(RemehaComponent):  # ruff: ignore[too-many-public-methods]
     heating_curve_slope = uint8(address=674, scale=0.1, writable=True)
     """The slope of the heating curve of the zone"""
 
-    heating_curve_base_comfort = uint16(address=675, scale=0.1, writable=True, unit="°C")
+    heating_curve_base_comfort = uint16(
+        address=675, scale=0.1, writable=float10_range(15.0, 75.0), unit="°C"
+    )
     """The heating curve base temperature in comfort mode. 15 °C means off."""
 
-    heating_curve_base_reduced = uint16(address=676, scale=0.1, writable=True, unit="°C")
+    heating_curve_base_reduced = uint16(
+        address=676, scale=0.1, writable=float10_range(15.0, 75.0), unit="°C"
+    )
     """The heating curve base temperature in reduced mode. 15 °C means off."""
 
     dhw_calorifier_hysteresis = uint16(address=686, scale=0.01, writable=True, unit="°C")
