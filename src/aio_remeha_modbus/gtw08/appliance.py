@@ -806,13 +806,10 @@ class Appliance(RemehaComponent):  # ruff: ignore[too-many-public-methods]
     def is_cooling_required(self) -> bool:
         """Whether the appliance cooling mode is required.
 
-        This can be forced (`forced_cooling_mode == True`) or derived (`season_mode` is in a summer variant).
+        This can be forced (`forced_cooling_mode == True`) or derived (`season_mode` is `SUMMER`).
         """
 
-        return self.forced_cooling_mode or self.season_mode in {
-            SeasonalMode.SUMMER_NEUTRAL_BAND,
-            SeasonalMode.SUMMER,
-        }
+        return self.forced_cooling_mode or self.season_mode is SeasonalMode.SUMMER
 
     async def async_set_summer_winter(self, temperature: float) -> None:
         """Set the outdoor temperature upper limit for heating.
