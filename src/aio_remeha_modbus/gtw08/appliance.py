@@ -488,7 +488,7 @@ class Appliance(RemehaComponent):  # ruff: ignore[too-many-public-methods]
             "backup_energy_delivery",
             "pump_speed",
             "actual_produced_power",
-            "hybrid_internal_dhw_setpoint",
+            "hybrid_internal_setpoint",
             "blocking_input_1_activation",
             "blocking_input_2_activation",
             "blocking_input_2_setting",
@@ -726,8 +726,11 @@ class Appliance(RemehaComponent):  # ruff: ignore[too-many-public-methods]
     """Configuration of the default state of digital input 2. Only available for `CU_HW` mainboards."""
 
     # TODO These are registers for hybrid appliances. If more than 4 are required, move to dedicated class.
-    hybrid_internal_dhw_setpoint = uint16(address=9202, scale=0.01)
-    """Internal setpoint used for hot water production."""
+    hybrid_internal_setpoint = uint16(address=9202, scale=0.01)
+    """Internal flow temperature setpoint.
+
+    The target water temperature that is currently being requested by the appliance.
+    """
 
     hybrid_cop_calculated = uint16(address=9230, scale=0.001)
     """Instantaneous calculated Coefficient of Performance (COP) on a hybrid system (parameter HM031)."""
