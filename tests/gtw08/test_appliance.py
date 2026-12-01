@@ -393,7 +393,7 @@ async def test_appliance_forced_cooling_mode(remeha_modbus_unit: MockModbusUnit)
     [
         (SeasonalMode.WINTER, False, False),
         (SeasonalMode.WINTER_FROST_PROTECTION, False, False),
-        (SeasonalMode.SUMMER_NEUTRAL_BAND, False, True),
+        (SeasonalMode.SUMMER_NEUTRAL_BAND, False, False),
         (SeasonalMode.SUMMER, False, True),
         (SeasonalMode.WINTER, True, True),
         (SeasonalMode.WINTER_FROST_PROTECTION, True, True),
