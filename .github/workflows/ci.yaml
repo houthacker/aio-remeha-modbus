@@ -28,7 +28,7 @@ jobs:
       # token. The repository is public, so no elevated access is needed.
       - name: Create releaser-bot token
         id: app-token
-        if: github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork
+        if: github.event_name != 'pull_request' || ! github.event.pull_request.head.repo.fork
         uses: actions/create-github-app-token@v3
         with:
           client-id: ${{ vars.RELEASE_BOT_CLIENT_ID }}
