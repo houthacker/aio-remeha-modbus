@@ -21,10 +21,10 @@ from aio_remeha_modbus.gtw08.const import (
     Weekday,
 )
 from aio_remeha_modbus.gtw08.errors import InvalidZoneSchedule
-from aio_remeha_modbus.gtw08.model import RemehaComponent
 from aio_remeha_modbus.helpers.fields import decode_bytes, encode_bytes
 from aio_remeha_modbus.helpers.gtw08 import SteppedTimeOfDay
 from aio_remeha_modbus.helpers.inspect_errors import search_stack_locals
+from aio_remeha_modbus.shared.model import RemehaComponent
 
 
 class TimeslotActivity(IntEnum):

@@ -16,10 +16,10 @@ from modbus_connection.model import (
 )
 
 from aio_remeha_modbus.gtw08.const import REMEHA_MAX_SPAN, SeasonalMode
-from aio_remeha_modbus.gtw08.model import RemehaComponent
 from aio_remeha_modbus.gtw08.system_discovery_table import DeviceBoard, DeviceBoardType
 from aio_remeha_modbus.helpers.fields import int16, time_steps, uint8, uint16
 from aio_remeha_modbus.helpers.validation import in_range
+from aio_remeha_modbus.shared.model import RemehaComponent
 
 _LOGGER = logging.getLogger(__name__)
 

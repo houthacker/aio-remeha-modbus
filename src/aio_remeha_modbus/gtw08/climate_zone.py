@@ -19,7 +19,6 @@ from aio_remeha_modbus.gtw08.const import (
     Weekday,
 )
 from aio_remeha_modbus.gtw08.errors import RemehaApiError
-from aio_remeha_modbus.gtw08.model import RemehaComponent
 from aio_remeha_modbus.gtw08.time_program import (
     DaySchedule,
     TimeProgram,
@@ -33,6 +32,7 @@ from aio_remeha_modbus.helpers.gtw08 import (
     get_current_timeslot,
 )
 from aio_remeha_modbus.helpers.validation import in_range
+from aio_remeha_modbus.shared.model import RemehaComponent
 
 if TYPE_CHECKING:
     from aio_remeha_modbus.gtw08.time_program import Timeslot

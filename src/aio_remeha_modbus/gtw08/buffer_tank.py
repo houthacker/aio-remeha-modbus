@@ -1,8 +1,8 @@
 """Implementation of the buffer tank sub-unit."""
 
 from aio_remeha_modbus.gtw08.const import REMEHA_MAX_SPAN
-from aio_remeha_modbus.gtw08.model import RemehaComponent
 from aio_remeha_modbus.helpers.fields import int16
+from aio_remeha_modbus.shared.model import RemehaComponent
 
 # Although typed INT16 in the parameter list, appliances report a missing sensor as 0xFFFF.
 _NAN = (0xFFFF, 0x8000)
