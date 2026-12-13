@@ -9,8 +9,8 @@ from modbus_connection import ModbusUnit
 
 from aio_remeha_modbus.gateway.discovery_table import DiscoveryTable
 from aio_remeha_modbus.gtw08 import GTW08
-from aio_remeha_modbus.gtw08.errors import RemehaApiError
 from aio_remeha_modbus.gtw26 import GTW26
+from aio_remeha_modbus.shared.errors import RemehaApiError
 
 
 class GatewayType(Enum):
