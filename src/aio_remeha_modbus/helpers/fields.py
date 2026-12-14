@@ -477,7 +477,7 @@ class _EnumValue[E: IntEnum]:
 def _enum_member[E: IntEnum](enum_type: type[E]) -> WriteValidator:
     """Reject writes whose value is not a member of `enum_type`."""
 
-    def validate(value: Any) -> E:  # ruff: ignore[any-type]
+    def validate(value: Any) -> E:
         return enum_type(value)
 
     return validate
@@ -517,7 +517,7 @@ def multiplied_integer(
     )
 
 
-def positive_float10(value: Any) -> float:  # ruff: ignore[any-type]
+def positive_float10(value: Any) -> float:
     """Validate a nonnegative tenths value for a controller write."""
     result = float(value)
     if not 0.0 <= result <= 10.0:
@@ -528,7 +528,7 @@ def positive_float10(value: Any) -> float:  # ruff: ignore[any-type]
 def float10_range(low: float, high: float) -> WriteValidator:
     """Reject tenths values outside the documented register range."""
 
-    def validate(value: Any) -> float:  # ruff: ignore[any-type]
+    def validate(value: Any) -> float:
         result = float(value)
         if not low <= result <= high:
             raise ValueError(f"value must be between {low} and {high} °C")
@@ -565,7 +565,7 @@ def code_map(address: int, table: dict[int, str]) -> NumberField[str | int]:
 def snap_clamp(step: float, low: float, high: float) -> WriteValidator:
     """Round requests to `step` and keep them between `low` and `high`."""
 
-    def validate(value: Any) -> float:  # ruff: ignore[any-type]
+    def validate(value: Any) -> float:
         snapped = round(float(value) / step) * step
         return min(max(snapped, low), high)
 
@@ -575,7 +575,7 @@ def snap_clamp(step: float, low: float, high: float) -> WriteValidator:
 def int_clamp(low: int, high: int) -> WriteValidator:
     """Round requests to a whole number between `low` and `high`."""
 
-    def validate(value: Any) -> int:  # ruff: ignore[any-type]
+    def validate(value: Any) -> int:
         return min(max(round(float(value)), low), high)
 
     return validate
@@ -584,7 +584,7 @@ def int_clamp(low: int, high: int) -> WriteValidator:
 def int_range(low: int, high: int) -> WriteValidator:
     """Reject requests outside the whole-number range `low` to `high`."""
 
-    def validate(value: Any) -> int:  # ruff: ignore[any-type]
+    def validate(value: Any) -> int:
         result = round(float(value))
         if not low <= result <= high:
             raise ValueError(f"value must be between {low} and {high}")

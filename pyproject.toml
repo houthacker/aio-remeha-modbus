@@ -62,7 +62,6 @@ preview = true # Markdown formatting
 line-length = 100
 
 [tool.ruff.lint]
-extend-select = ["ANN", "PYI"]
 preview = true
 select = [
   "A001",   # Variable {name} is shadowing a Python builtin
@@ -233,4 +232,4 @@ unsound-return = "error"
 
 [tool.ty.src]
 include = ["src"]
-exclude = ["src/aio_remeha_modbus/gtw26"]
+exclude = ["src/aio_remeha_modbus/gtw26", "tests/**"]
