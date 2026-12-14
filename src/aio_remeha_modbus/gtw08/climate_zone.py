@@ -434,7 +434,7 @@ class ClimateZone(RemehaComponent):  # ruff: ignore[too-many-public-methods]
 
         selected = self.selected_schedule
         if selected is None:
-            return dict.fromkeys(Weekday)
+            return dict.fromkeys(Weekday)  # ty: ignore[unsound-return]
 
         time_program = self.available_schedules[selected]
         return {day: time_program.day_schedules[day].slots for day in Weekday}

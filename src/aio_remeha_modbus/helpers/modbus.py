@@ -64,7 +64,7 @@ def retry_on_transient(
         # max_tries is validated >= 1, so the loop always returns or re-raises; mypy cannot prove it.
         async def wrapped_fn(  # type: ignore[return]  # pyright: ignore[reportReturnType]
             *args: P.args, **kwargs: P.kwargs
-        ) -> R:
+        ) -> R | None:
             for i in range(max_tries):
                 try:
                     return await coro(*args, **kwargs)

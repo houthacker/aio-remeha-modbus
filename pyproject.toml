@@ -37,13 +37,13 @@ dev = [
     "build>=1.5.0",
     "freezegun>=1.5.5",
     "modbus-connection[tmodbus]~=4.12.1",
-    "mypy>=1.18.2",
     "prek>=0.5.4",
     "pyclean>=3.7.0",
     "pytest>=9.1.1",
     "pytest-asyncio>=1.4.0",
     "pytest-cov>=7.1.0",
     "twine>=6.2.0",
+    "ty>=1.4.0",
     "types-python-dateutil>=2.9.0",
 ]
 docs = [
@@ -57,16 +57,13 @@ omit = ["tests/*"]
 [tool.coverage.report]
 fail_under = 95
 
-[tool.mypy]
-files = ["src"]
-python_version = "3.14"
-strict = true
-
 [tool.ruff]
 preview = true # Markdown formatting
 line-length = 100
 
 [tool.ruff.lint]
+extend-select = ["ANN", "PYI"]
+preview = true
 select = [
   "A001",   # Variable {name} is shadowing a Python builtin
   "ASYNC",  # flake8-async
@@ -224,3 +221,16 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["D", "PLC2701"]
 "tests/gtw26/*" = ["D", "PLR0917", "PT006", "SLF001"]
+
+[tool.ty.environment]
+python-version = "3.14"
+
+[tool.ty.rules]
+dynamic-function-decorator-return = "error"
+missing-type-argument = "error"
+possibly-unresolved-reference = "warn"
+unsound-return = "error"
+
+[tool.ty.src]
+include = ["src"]
+exclude = ["src/aio_remeha_modbus/gtw26"]
