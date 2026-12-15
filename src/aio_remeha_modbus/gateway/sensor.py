@@ -25,7 +25,16 @@ def create_sensor(context: RemehaComponent, field: DiscreteInputField) -> Sensor
 def create_sensor[T](
     context: RemehaComponent, field: RegisterField[T] | CoilField | DiscreteInputField
 ) -> Sensor[T] | Sensor[bool] | Sensor[int]:
-    """Create a sensor."""
+    """Create a new ``Sensor``.
+
+    Args:
+        context (RemehaComponent): The modbus component the sensor resides in.
+        field (RegisterField[T] | CoilField | DiscreteInputField): The class attribute describing the sensor.
+
+    Raises:
+        `AttributeError`: if `field` is not an attribute of `context`s class.
+
+    """
 
     # `field` must be a member of `context`. This catches the case where
     # no attribute named `field.name` exists in `context` and also the
@@ -58,6 +67,7 @@ class Sensor[T](ABC):
 
         Attrs:
           context (RemehaComponent): The component the sensor is related to.
+          field (_Named): The named field for this sensor.
 
         """
 
