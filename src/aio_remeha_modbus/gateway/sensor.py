@@ -3,7 +3,7 @@
 from abc import ABC, abstractmethod
 from enum import Enum
 from inspect import getattr_static, isclass
-from typing import overload, override
+from typing import Protocol, overload, override
 
 from modbus_connection.model import CoilField, DiscreteInputField, NumberField, RegisterField
 
@@ -43,11 +43,17 @@ def create_sensor[T](
     return _DiscreteInputSensor(context, field)
 
 
+class _Named(Protocol):
+    """A protocol for types having a `name` attribute."""
+
+    name: str
+
+
 class Sensor[T](ABC):
     """A read-only value from a modbus register."""
 
     @abstractmethod
-    def __init__(self, context: RemehaComponent) -> None:
+    def __init__(self, context: RemehaComponent, field: _Named) -> None:
         """Create a new ``_RegisterSensor``.
 
         Attrs:
@@ -56,6 +62,13 @@ class Sensor[T](ABC):
         """
 
         self._context = context
+        self._name = field.name
+
+    @property
+    def name(self) -> str:
+        """The name of this sensor."""
+
+        return self._name
 
     @property
     @abstractmethod
@@ -70,7 +83,7 @@ class Sensor[T](ABC):
 
 class _RegisterSensor[T](Sensor[T]):
     def __init__(self, context: RemehaComponent, field: RegisterField[T]) -> None:
-        super().__init__(context)
+        super().__init__(context, field)
 
         self._field = field
         self._is_enum = (
@@ -90,7 +103,7 @@ class _RegisterSensor[T](Sensor[T]):
 
 class _CoilSensor(Sensor[bool]):
     def __init__(self, context: RemehaComponent, field: CoilField) -> None:
-        super().__init__(context)
+        super().__init__(context, field)
 
         self._field = field
 
@@ -101,7 +114,7 @@ class _CoilSensor(Sensor[bool]):
 
 class _DiscreteInputSensor(Sensor[int]):
     def __init__(self, context: RemehaComponent, field: DiscreteInputField) -> None:
-        super().__init__(context)
+        super().__init__(context, field)
 
         self._field = field
 

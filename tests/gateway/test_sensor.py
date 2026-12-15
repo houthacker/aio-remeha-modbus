@@ -19,6 +19,7 @@ async def test_create_sensor(remeha_modbus_unit: MockModbusUnit) -> None:
     sensor = create_sensor(appliance, Appliance.outside_temperature)
     assert sensor.value == 24.82
     assert not sensor.is_enum()
+    assert sensor.name == Appliance.outside_temperature.name
 
 
 @pytest.mark.asyncio
@@ -31,6 +32,7 @@ async def test_create_enum_sensor(remeha_modbus_unit: MockModbusUnit) -> None:
 
     sensor = create_sensor(appliance, Appliance.appliance_status)
     assert sensor.is_enum()
+    assert sensor.name == Appliance.appliance_status.name
 
 
 @pytest.mark.asyncio
