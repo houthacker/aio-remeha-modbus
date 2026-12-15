@@ -1,10 +1,11 @@
 """Module for sensor-related functionality."""
 
 from abc import ABC, abstractmethod
-from inspect import getattr_static
-from typing import overload
+from enum import Enum
+from inspect import getattr_static, isclass
+from typing import overload, override
 
-from modbus_connection.model import CoilField, DiscreteInputField, RegisterField
+from modbus_connection.model import CoilField, DiscreteInputField, NumberField, RegisterField
 
 from aio_remeha_modbus.shared.model import RemehaComponent
 
@@ -61,16 +62,30 @@ class Sensor[T](ABC):
     def value(self) -> T | None:
         """The current sensor value."""
 
+    def is_enum(self) -> bool:  # ruff: ignore[unused-self]
+        """Whether the backing field returns an enum type."""
+
+        return False
+
 
 class _RegisterSensor[T](Sensor[T]):
     def __init__(self, context: RemehaComponent, field: RegisterField[T]) -> None:
         super().__init__(context)
 
         self._field = field
+        self._is_enum = (
+            isinstance(field, NumberField)
+            and isclass(field.convert)
+            and issubclass(field.convert, Enum)
+        )
 
     @property
     def value(self) -> T | None:
         return self._field.__get__(self._context, type(self._context))
+
+    @override
+    def is_enum(self) -> bool:
+        return self._is_enum
 
 
 class _CoilSensor(Sensor[bool]):

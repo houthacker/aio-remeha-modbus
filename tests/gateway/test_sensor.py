@@ -18,6 +18,19 @@ async def test_create_sensor(remeha_modbus_unit: MockModbusUnit) -> None:
 
     sensor = create_sensor(appliance, Appliance.outside_temperature)
     assert sensor.value == 24.82
+    assert not sensor.is_enum()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("remeha_modbus_unit", ["appliance.json"], indirect=True)
+async def test_create_enum_sensor(remeha_modbus_unit: MockModbusUnit) -> None:
+    """Test that a Sensor correctly reports whether it is backed by an enum field."""
+
+    appliance = Appliance(remeha_modbus_unit)
+    await appliance.async_update()
+
+    sensor = create_sensor(appliance, Appliance.appliance_status)
+    assert sensor.is_enum()
 
 
 @pytest.mark.asyncio
