@@ -1,10 +1,10 @@
 """Implementation of time programs in the Remeha Modbus device."""
 
-import datetime
 import logging
 import math
 from collections.abc import Iterator
 from dataclasses import dataclass
+from datetime import date, datetime, time, timedelta
 from typing import Any, Final, Self, cast
 
 from dateutil import parser
@@ -53,7 +53,7 @@ def _energy_label_to_heat_loss_rate(label: BoilerEnergyLabel, volume: float) -> 
 class HourlyForecast:
     """An hourly weather forecast entry."""
 
-    start_time: datetime.datetime
+    start_time: datetime
     """The start time of the forecast."""
 
     temperature: float
@@ -165,11 +165,11 @@ def generate_dhw_day_schedule(
     # from now until tomorrow 08.00.
     cooling_time_hours: int = int(
         (
-            datetime.datetime.combine(
-                datetime.date.today() + datetime.timedelta(days=1),
-                datetime.time(hour=8),
+            datetime.combine(
+                date.today() + timedelta(days=1),
+                time(hour=8),
             )
-            - datetime.datetime.now()
+            - datetime.now()
         ).total_seconds()
         / 3600
     )
@@ -220,9 +220,7 @@ def generate_dhw_day_schedule(
     # Calculate dynamic PV system efficiency, using efficiency decrease of its age.
     pv_efficiency: float = static_pv_efficiency
     if pv_system.annual_efficiency_decrease != 0.0:
-        system_runtime: datetime.timedelta = datetime.date.today() - cast(
-            datetime.date, pv_system.installation_date
-        )
+        system_runtime: timedelta = date.today() - cast(date, pv_system.installation_date)
         decreased_percent: float = (system_runtime.days / 365) * cast(
             float, pv_system.annual_efficiency_decrease
         )
@@ -295,7 +293,7 @@ def generate_dhw_day_schedule(
             Timeslot(
                 setpoint_type=TimeslotSetpointType.ECO,
                 activity=TimeslotActivity.DHW,
-                switch_time=datetime.time(hour=block[0]),
+                switch_time=time(hour=block[0]),
             )
             for block in unaccepted_hour_blocks
         ]
@@ -304,7 +302,7 @@ def generate_dhw_day_schedule(
             Timeslot(
                 setpoint_type=TimeslotSetpointType.COMFORT,
                 activity=TimeslotActivity.DHW,
-                switch_time=datetime.time(hour=block[0]),
+                switch_time=time(hour=block[0]),
             )
             for block in accepted_hour_blocks
         ]

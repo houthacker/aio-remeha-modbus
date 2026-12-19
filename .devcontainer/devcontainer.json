@@ -13,6 +13,7 @@
     "vscode": {
       "extensions": [
         "anthropic.claude-code",
+        "astral-sh.ty",
         "ms-python.python",
         "ms-python.pylint",
         "ms-python.vscode-python-envs",
@@ -27,6 +28,7 @@
         "fanaticpythoner.better-todo-tree",
         "lextudio.restructuredtext",
         "trond-snekvik.simple-rst",
+        "saoudrizwan.claude-dev",
         "swyddfa.esbonio"
       ],
       "settings": {

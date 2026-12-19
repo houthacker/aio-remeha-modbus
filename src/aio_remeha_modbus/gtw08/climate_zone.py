@@ -18,8 +18,6 @@ from aio_remeha_modbus.gtw08.const import (
     Limits,
     Weekday,
 )
-from aio_remeha_modbus.gtw08.errors import RemehaApiError
-from aio_remeha_modbus.gtw08.model import RemehaComponent
 from aio_remeha_modbus.gtw08.time_program import (
     DaySchedule,
     TimeProgram,
@@ -33,6 +31,8 @@ from aio_remeha_modbus.helpers.gtw08 import (
     get_current_timeslot,
 )
 from aio_remeha_modbus.helpers.validation import in_range
+from aio_remeha_modbus.shared.errors import RemehaApiError
+from aio_remeha_modbus.shared.model import RemehaComponent
 
 if TYPE_CHECKING:
     from aio_remeha_modbus.gtw08.time_program import Timeslot
@@ -434,7 +434,7 @@ class ClimateZone(RemehaComponent):  # ruff: ignore[too-many-public-methods]
 
         selected = self.selected_schedule
         if selected is None:
-            return dict.fromkeys(Weekday)
+            return dict.fromkeys(Weekday)  # ty: ignore[unsound-return]
 
         time_program = self.available_schedules[selected]
         return {day: time_program.day_schedules[day].slots for day in Weekday}

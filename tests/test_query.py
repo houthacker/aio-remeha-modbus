@@ -409,7 +409,7 @@ async def test_run_gtw08_selective_prints_requested_components(
         ),
     ],
 )
-async def test_main_queries_gateway_and_exits_zero(  # ruff: ignore[too-many-positional-arguments]
+async def test_main_queries_gateway_and_exits_zero(  # ruff: ignore[too-many-positional-parameters]
     cli_connection: MockModbusConnection,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],

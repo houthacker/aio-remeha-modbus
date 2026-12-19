@@ -33,7 +33,7 @@ from aio_remeha_modbus.gtw08.const import (
     ClimateZoneScheduleId,
     Weekday,
 )
-from aio_remeha_modbus.gtw08.errors import InvalidZoneSchedule, RemehaApiError, RemehaModbusError
+from aio_remeha_modbus.gtw08.errors import InvalidZoneSchedule, RemehaModbusError
 from aio_remeha_modbus.gtw08.main_control_monitoring import MainControlMonitoring
 from aio_remeha_modbus.gtw08.system_discovery_table import (
     DeviceBoard,
@@ -48,6 +48,7 @@ from aio_remeha_modbus.helpers.fields import decode_bytes, uint8
 from aio_remeha_modbus.helpers.gtw08 import (
     day_schedule_start_address,
 )
+from aio_remeha_modbus.shared.errors import RemehaApiError
 
 # Attribute names of syb-systems each update method reads.
 READINGS = ("main_control_monitoring", "appliance", "buffer_tank", "_zones")
