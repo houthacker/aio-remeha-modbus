@@ -44,6 +44,16 @@
   tests or use `pytest.mark.parametrize` with `pytest.param(..., id=...)`.
 - `pytest-asyncio` currently emits a deprecation warning about the default
   fixture loop scope; tests use `@pytest.mark.asyncio` explicitly.
+- `pytest-asyncio` is in strict mode, so async tests need an explicit
+  `@pytest.mark.asyncio`; `mock_modbus_unit` comes from the `modbus_connection`
+  pytest plugin and answers unwritten registers with `0`.
+- `xfail` is used to pin expected behaviour for known-incomplete code paths rather
+  than asserting the current wrong behaviour.
+- `SLF001` is only ignored for `tests/gtw26/*`, so private access in other test
+  directories needs an inline `# noqa: SLF001`.
+- `ty` excludes `tests/**` and `prek` collects only git-tracked files, so a new
+  test file is verified with `ty check <path>` and `prek run --files <path>`; see
+  `testing-strategies.md` for the full testing conventions.
 
 ## Repo governance
 
