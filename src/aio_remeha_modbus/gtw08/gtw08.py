@@ -2,9 +2,11 @@
 
 import logging
 import struct
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import tzinfo
 from enum import Enum
+from inspect import getattr_static
 from typing import Any
 
 from modbus_connection import (
@@ -17,6 +19,7 @@ from modbus_connection import (
 )
 from modbus_connection.model import ComponentGroup, Device, ManualComponent, UpdateReport
 
+from aio_remeha_modbus.gateway.sensor import Sensor, create_sensor
 from aio_remeha_modbus.gtw08.appliance import (
     Appliance,
 )
@@ -111,6 +114,13 @@ class GTW08(Device):
 
         self.zones: list[ClimateZone] = []
         self._zones: ComponentGroup | None = None
+
+        self._sensors: dict[str, Sequence[Sensor[Any]]] = {
+            "appliance": [],
+            "buffer_tank": [],
+            "monitoring": [],
+            "discovery_table": [],
+        }
 
     @staticmethod
     async def async_health_check(unit: ModbusUnit) -> None:
@@ -239,6 +249,22 @@ class GTW08(Device):
             self._unit,
             list(self.zones),
         )
+
+        await self._async_setup_sensors()
+
+    async def _async_setup_sensors(self) -> None:
+        appliance_sensors = []
+        for resolved_field in self.appliance.resolved_fields.values():
+            field = getattr_static(resolved_field, "field")
+            if not field.writable:
+                appliance_sensors.append(create_sensor(self.appliance, field))
+
+        self._sensors["appliance"] = appliance_sensors
+
+    def sensors(self) -> Mapping[str, Sequence[Sensor[Any]]]:
+        """Return the sensors exposed by this gateway."""
+
+        return self._sensors
 
     async def async_update_readings(self) -> UpdateReport:
         """Refresh the GTW08 measurements."""

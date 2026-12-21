@@ -4,6 +4,7 @@ import pytest
 from modbus_connection.mock import MockModbusUnit
 
 from aio_remeha_modbus.gateway.sensor import create_sensor
+from aio_remeha_modbus.gtw08 import GTW08
 from aio_remeha_modbus.gtw08.appliance import Appliance
 from aio_remeha_modbus.gtw08.system_discovery_table import SystemDiscoveryTable
 
@@ -45,3 +46,14 @@ async def test_create_sensor_field_validation(remeha_modbus_unit: MockModbusUnit
 
     with pytest.raises(AttributeError):
         create_sensor(appliance, SystemDiscoveryTable.number_of_zones)
+
+
+@pytest.mark.asyncio
+async def test_appliance_sensors_exist_after_update(gtw_08: GTW08) -> None:
+    """Test that the appliance sensors match the read-only fields after the initial modbus sync."""
+
+    # Derived from the declaration so the test tracks Appliance field changes.
+    expected = {name for name, field in Appliance.declared_fields.items() if not field.writable}
+    actual = {sensor.name for sensor in gtw_08.sensors()["appliance"]}
+
+    assert actual == expected
