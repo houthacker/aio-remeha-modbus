@@ -1,6 +1,9 @@
-# GitHub Copilot & Claude Code Instructions
+# Agent Instructions
 
 This repository contains the APIs to manage supported Remeha appliances.
+
+## Memory Bank
+To maintain context across sessions, it is required to read and follow the rules in `.agents/memory-bank.md`. These rules must be processed before continuing.
 
 ## Git Commit Guidelines
 

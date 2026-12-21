@@ -5,8 +5,8 @@ from enum import IntEnum, IntFlag, auto
 from modbus_connection.model import enum, flags
 
 from aio_remeha_modbus.gtw08.const import REMEHA_MAX_SPAN
-from aio_remeha_modbus.gtw08.model import RemehaComponent
 from aio_remeha_modbus.helpers.fields import uint16
+from aio_remeha_modbus.shared.model import RemehaComponent
 
 
 class ApplianceDemandStatus(IntFlag):

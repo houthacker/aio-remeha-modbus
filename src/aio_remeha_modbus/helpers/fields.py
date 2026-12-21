@@ -118,9 +118,7 @@ class NullableBinaryField(BinaryField):
 
     @override
     # The NaN sentinel widens the supertype's bytes contract, which we cannot change.
-    def decode(  # type: ignore[override]
-        self, words: list[int], scale_exponent: int | None = None
-    ) -> bytes | None:
+    def decode(self, words: list[int], scale_exponent: int | None = None) -> bytes | None:  # ty: ignore[incompatible-method-override]
         decoded = super().decode(words=words, scale_exponent=scale_exponent)
 
         if decoded == self._nan_bytes:
@@ -143,7 +141,7 @@ class TimeStepsField(RegisterField[time]):
 
     nan = 0xFF
 
-    def __init__(self, address: int, *, writable: bool | WriteValidator = False):
+    def __init__(self, address: int, *, writable: bool | WriteValidator = False) -> None:
         """Create a new TimeOfDaySteps instance."""
 
         super().__init__(address, writable=writable)

@@ -271,3 +271,7 @@ config/www/scheduler-card/**
 # pycharm
 .idea
 docs/source/api/
+
+# agent files to ignore
+.agents/memory-bank/activeContext.md
+.agents/memory-bank/progress.md
