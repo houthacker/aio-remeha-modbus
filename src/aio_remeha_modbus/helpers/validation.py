@@ -1,9 +1,6 @@
 """Validation helper functions."""
 
 from collections.abc import Callable
-from typing import TypeVar
-
-T = TypeVar("T")
 
 
 def require_not_none[T](
