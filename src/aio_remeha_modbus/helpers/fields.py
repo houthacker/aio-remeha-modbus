@@ -118,9 +118,7 @@ class NullableBinaryField(BinaryField):
 
     @override
     # The NaN sentinel widens the supertype's bytes contract, which we cannot change.
-    def decode(  # type: ignore[override]
-        self, words: list[int], scale_exponent: int | None = None
-    ) -> bytes | None:
+    def decode(self, words: list[int], scale_exponent: int | None = None) -> bytes | None:  # ty: ignore[incompatible-method-override]
         decoded = super().decode(words=words, scale_exponent=scale_exponent)
 
         if decoded == self._nan_bytes:
