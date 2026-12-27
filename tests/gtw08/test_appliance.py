@@ -106,6 +106,7 @@ _OTHER_BOARD_TYPES = [
 def _set_board_type(unit: MockModbusUnit, board_type: DeviceBoardType) -> None:
     """Replace the mainboard type in the high byte, keeping the generation in the low byte."""
 
+    assert isinstance(unit.holding[129], int)
     unit.holding[129] = (board_type << 8) | (unit.holding[129] & 0xFF)
 
 
@@ -126,6 +127,7 @@ async def test_appliance(remeha_modbus_unit: MockModbusUnit):
     assert appliance.return_temperature == 20.0
     assert appliance.heat_pump_flow_temperature == 21.14
     assert appliance.heat_pump_return_temperature == 22.54
+    assert appliance.internal_setpoint == 23.10
     assert appliance.actual_water_pressure == 1.2
     assert appliance.flow_rate == 12.66
     assert appliance.appliance_status == ApplianceStatus.manual_heat_demand
