@@ -1,12 +1,18 @@
 """Implementation of the main control monitoring sub-unit."""
 
+import inspect
+import logging
 from enum import IntEnum, IntFlag, auto
 
-from modbus_connection.model import enum, flags
+from modbus_connection.model import CoilField, DiscreteInputField, RegisterField, enum, flags
 
 from aio_remeha_modbus.gtw08.const import REMEHA_MAX_SPAN
 from aio_remeha_modbus.gtw08.model import RemehaComponent
-from aio_remeha_modbus.helpers.fields import uint16
+from aio_remeha_modbus.gtw08.system_discovery_table import DeviceBoard
+from aio_remeha_modbus.helpers.fields import int16, uint8, uint16
+from aio_remeha_modbus.helpers.validation import in_range
+
+_LOGGER = logging.getLogger(__name__)
 
 
 class ApplianceDemandStatus(IntFlag):
@@ -105,11 +111,88 @@ class MonitoringStatus(IntFlag):
     """Whether the cooling system is active."""
 
 
+class ModbusMapping(IntEnum):
+    """The available mapping types for remote controlled heat demand."""
+
+    DEFAULT = 0
+    """Register 259 uses `7` for heating and `8` for cooling."""
+
+    SIEMENS_COMPATIBILITY = 1
+    """Register 259 uses `2` for heating and `1` for cooling."""
+
+
+class RemoteControlType(IntEnum):
+    """The available types of remote control."""
+
+    REMOTE_MANAGEMENT_BOTH = 0
+    """Remote management of power and temperature."""
+
+    REMOTE_MANAGEMENT_POWER = 1
+    """Remote management of power only."""
+
+    REMOTE_MANAGEMENT_TEMPERATURE = 2
+    """Remote management of temperature only."""
+
+    MONITORING_ONLY = 3
+    """Remote monitoring only."""
+
+
+class RemoteHeatDemandType(IntEnum):
+    """The available types of remote controlled heat demand."""
+
+    NONE = 0
+    """Turn off heat demand."""
+
+    COOLING_SIEMENS = 1
+    """The power- or temperature request is meant for cooling (Siemens compatibility)."""
+
+    HEATING_SIEMENS = 2
+    """The power- or temperature request is meant for heating (Siemens compatibility)."""
+
+    HEATING = 7
+    """The power- or temperature request is meant for heating (default)."""
+
+    COOLING = 8
+    """The power- or temperature request is meant for cooling (default)."""
+
+
 class MainControlMonitoring(RemehaComponent):
     """A component that contains status- and control fields at appliance level."""
 
+    restrictions_by_gtw_version: dict[int, set[str]] = {
+        0x0100: {
+            "rc_heat_demand_power_setpoint",
+            "rc_heat_demand_heating_setpoint",
+            "rc_remote_control_type",
+            "rc_heat_demand",
+            "demand_status",
+            "current_error",
+            "error_priority",
+            "monitoring_status",
+        },
+        0x0102: {"rc_modbus_mapping", "rc_heat_demand_cooling_setpoint"},
+    }
+
     max_span = REMEHA_MAX_SPAN
-    register_ranges = ((256, 259), (272, 280), (288, 304), (340, 342), (350, 350))
+    register_ranges = ((12, 12), (256, 260), (272, 280), (288, 304), (340, 342), (350, 350))
+
+    rc_modbus_mapping = enum(address=12, enum_type=ModbusMapping, writable=True)
+    """The mapping of the remote controlled heat demand values."""
+
+    rc_heat_demand_power_setpoint = uint8(address=256, writable=in_range(range(101)), unit="%")
+    """External Remote Management: power percentage setpoint."""
+
+    rc_heat_demand_heating_setpoint = uint16(address=257, scale=0.01, writable=True, unit="°C")
+    """External Remote Management: heating setpoint."""
+
+    rc_remote_control_type = enum(address=258, enum_type=RemoteControlType, writable=True)
+    """External Remote Management: the configured type of remote control."""
+
+    rc_heat_demand = enum(address=259, enum_type=RemoteHeatDemandType, writable=True)
+    """External Remote Management: the remote controlled operating mode."""
+
+    rc_heat_demand_cooling_setpoint = int16(address=260, scale=0.01, writable=True)
+    """External Remote Management: cooling setpoint."""
 
     demand_status = flags(address=275, flag_type=ApplianceDemandStatus)
     """Status bitfield of the appliance."""
@@ -126,6 +209,50 @@ class MainControlMonitoring(RemehaComponent):
 
     monitoring_status = flags(address=279, flag_type=MonitoringStatus, count=2)
     """Various appliance-level monitoring status fields."""
+
+    @classmethod
+    def _gateway_restrictions(cls, gateway: DeviceBoard) -> set[str]:
+        gateway_version = gateway.software_version
+
+        if gateway_version is None:
+            _LOGGER.info(
+                "Could not detect gateway version; using all MainControlMonitoring fields."
+            )
+            return {f for fs in cls.restrictions_by_gtw_version.values() for f in fs}
+        _LOGGER.info(
+            "Using MainControlMonitoring fields for gateway version %02d.%02d",
+            gateway_version[0],
+            gateway_version[1],
+        )
+        merged_version = (gateway_version[0] << 8) | gateway_version[1]
+        return {
+            field
+            for version, version_fields in cls.restrictions_by_gtw_version.items()
+            for field in version_fields
+            if merged_version >= version
+        }
+
+    def restrict_fields_for_device(self, gateway: DeviceBoard) -> None:
+        """Ensure that only fields supported by `device` can be read and written.
+
+        This method assumes it is called once, on gateway setup.
+
+        Args:
+            gateway (DeviceBoard): The modbus gateway board to restrict field availability by.
+
+        """
+
+        # Restrict fields by gateway version
+        self.restrict_fields([
+            name
+            for name, _ in inspect.getmembers_static(
+                MainControlMonitoring,
+                lambda member: (
+                    (isinstance(member, (RegisterField, CoilField, DiscreteInputField)))
+                    and member.name in MainControlMonitoring._gateway_restrictions(gateway)
+                ),
+            )
+        ])
 
     def error_as_str(self) -> str:
         """Return a user-friendly string representing the current error."""
