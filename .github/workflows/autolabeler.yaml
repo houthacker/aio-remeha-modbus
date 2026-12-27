@@ -34,6 +34,6 @@ jobs:
           private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
 
       - name: Autolabeler
-        uses: release-drafter/release-drafter/autolabeler@v7
+        uses: release-drafter/release-drafter/autolabeler@v8
         with:
           token: ${{ steps.app-token.outputs.token || github.token }}
