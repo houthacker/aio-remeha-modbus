@@ -455,6 +455,7 @@ class Appliance(RemehaComponent):  # ruff: ignore[too-many-public-methods]
             "return_temperature",
             "heat_pump_flow_temperature",
             "heat_pump_return_temperature",
+            "internal_setpoint",
             "actual_water_pressure",
             "flow_rate",
             "appliance_status",
@@ -553,6 +554,12 @@ class Appliance(RemehaComponent):  # ruff: ignore[too-many-public-methods]
 
     heat_pump_return_temperature = int16(address=404, scale=0.01, unit="°C")
     """Current heat pump return temperature (parameter HM001)."""
+
+    internal_setpoint = uint16(address=405, scale=0.01, unit="°C")
+    """Internal setpoint used for hot water production (parameter AM101).
+
+    For hybrid appliances, use `hybrid_internal_setpoint`.
+    """
 
     actual_water_pressure = uint8(address=409, scale=0.1, unit="bar")
     """The actual water pressure measured in bar."""
