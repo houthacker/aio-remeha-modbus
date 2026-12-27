@@ -202,6 +202,9 @@ class GTW08(Device):
             None,
         )
 
+        if gateway:
+            self.main_control_monitoring.restrict_fields_for_device(gateway)
+
         if mainboard and gateway:
             self.appliance.restrict_fields_for_device(mainboard, gateway)
 
