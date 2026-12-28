@@ -12,22 +12,23 @@
   "customizations": {
     "vscode": {
       "extensions": [
+        "KevinRose.vsc-python-indent",
         "anthropic.claude-code",
+        "charliermarsh.ruff",
+        "donjayamanne.python-environment-manager",
+        "esbenp.prettier-vscode",
+        "fanaticpythoner.better-todo-tree",
+        "gitHub.vscode-pull-request-github",
+        "lextudio.restructuredtext",
         "ms-python.python",
         "ms-python.pylint",
         "ms-python.vscode-python-envs",
-        "charliermarsh.ruff",
-        "redhat.vscode-yaml",
-        "esbenp.prettier-vscode",
-        "wholroyd.jinja",
-        "gitHub.vscode-pull-request-github",
         "njpwerner.autodocstring",
-        "KevinRose.vsc-python-indent",
-        "donjayamanne.python-environment-manager",
-        "fanaticpythoner.better-todo-tree",
-        "lextudio.restructuredtext",
+        "redhat.vscode-yaml",
+        "saoudrizwan.claude-dev",
+        "swyddfa.esbonio",
         "trond-snekvik.simple-rst",
-        "swyddfa.esbonio"
+        "wholroyd.jinja"
       ],
       "settings": {
         "[python]": {
