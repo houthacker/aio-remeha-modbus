@@ -1,4 +1,4 @@
-"""Tests for the ApplianceDemandStatus."""
+"""Tests for the MainControlMonitoring component."""
 
 import pytest
 from modbus_connection.mock import MockModbusUnit
@@ -7,7 +7,10 @@ from aio_remeha_modbus.gtw08.main_control_monitoring import (
     ApplianceDemandStatus,
     ApplianceErrorPriority,
     MainControlMonitoring,
+    ModbusMapping,
     MonitoringStatus,
+    RemoteControlType,
+    RemoteHeatDemandType,
 )
 
 
@@ -182,3 +185,118 @@ async def test_monitoring_status_spans_two_registers(remeha_modbus_unit: MockMod
     assert MonitoringStatus.FLAME_ON in monitoring.monitoring_status
     assert MonitoringStatus.COOLING_ACTIVE in monitoring.monitoring_status
     assert MonitoringStatus.HEAT_PUMP_ON not in monitoring.monitoring_status
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "mapping",
+    [pytest.param(m, id=m.name) for m in ModbusMapping],
+)
+async def test_async_set_rc_modbus_mapping(
+    remeha_modbus_unit: MockModbusUnit, mapping: ModbusMapping
+):
+    """Test that the modbus register mapping is written to register 12."""
+
+    monitoring = MainControlMonitoring(remeha_modbus_unit)
+    await monitoring.async_set_rc_modbus_mapping(mapping)
+
+    assert remeha_modbus_unit.holding[12] == mapping.value
+    assert monitoring.rc_modbus_mapping == mapping
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "control_type",
+    [pytest.param(t, id=t.name) for t in RemoteControlType],
+)
+async def test_async_set_rc_remote_control_type(
+    remeha_modbus_unit: MockModbusUnit, control_type: RemoteControlType
+):
+    """Test that the remote control type is written to register 258."""
+
+    monitoring = MainControlMonitoring(remeha_modbus_unit)
+    await monitoring.async_set_rc_remote_control_type(control_type)
+
+    assert remeha_modbus_unit.holding[258] == control_type.value
+    assert monitoring.rc_remote_control_type == control_type
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "demand_type",
+    [pytest.param(t, id=t.name) for t in RemoteHeatDemandType],
+)
+async def test_async_set_rc_heat_demand(
+    remeha_modbus_unit: MockModbusUnit, demand_type: RemoteHeatDemandType
+):
+    """Test that the heat demand type is written to register 259."""
+
+    monitoring = MainControlMonitoring(remeha_modbus_unit)
+    await monitoring.async_set_rc_heat_demand(demand_type)
+
+    assert remeha_modbus_unit.holding[259] == demand_type.value
+    assert monitoring.rc_heat_demand == demand_type
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("percentage", [0, 50, 100], ids=["zero", "half", "max"])
+async def test_async_set_rc_heat_demand_power_setpoint(
+    remeha_modbus_unit: MockModbusUnit, percentage: int
+):
+    """Test that the power setpoint is written to the low byte of register 256."""
+
+    remeha_modbus_unit.holding[256] = 0xFF00  # high byte must survive the merge
+    monitoring = MainControlMonitoring(remeha_modbus_unit)
+    await monitoring.async_set_rc_heat_demand_power_setpoint(percentage)
+
+    assert remeha_modbus_unit.holding[256] == 0xFF00 | percentage
+    assert monitoring.rc_heat_demand_power_setpoint == percentage
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("percentage", [-1, 101], ids=["negative", "too-high"])
+async def test_async_set_rc_heat_demand_power_setpoint_rejects_out_of_range(
+    remeha_modbus_unit: MockModbusUnit, percentage: int
+):
+    """Test that a percentage outside 0-100 is rejected without writing."""
+
+    monitoring = MainControlMonitoring(remeha_modbus_unit)
+
+    with pytest.raises(ValueError):
+        await monitoring.async_set_rc_heat_demand_power_setpoint(percentage)
+
+    assert remeha_modbus_unit.holding[256] == 0
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("setpoint", "raw"),
+    [pytest.param(20.0, 2000, id="whole"), pytest.param(20.5, 2050, id="fraction")],
+)
+async def test_async_set_rc_heat_demand_heating_setpoint(
+    remeha_modbus_unit: MockModbusUnit, setpoint: float, raw: int
+):
+    """Test that the heating setpoint is scaled to hundredths in register 257."""
+
+    monitoring = MainControlMonitoring(remeha_modbus_unit)
+    await monitoring.async_set_rc_heat_demand_heating_setpoint(setpoint)
+
+    assert remeha_modbus_unit.holding[257] == raw
+    assert monitoring.rc_heat_demand_heating_setpoint == setpoint
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("setpoint", "raw"),
+    [pytest.param(22.5, 2250, id="fraction"), pytest.param(25.0, 2500, id="whole")],
+)
+async def test_async_set_rc_heat_demand_cooling_setpoint(
+    remeha_modbus_unit: MockModbusUnit, setpoint: float, raw: int
+):
+    """Test that the cooling setpoint is scaled to hundredths in register 260."""
+
+    monitoring = MainControlMonitoring(remeha_modbus_unit)
+    await monitoring.async_set_rc_heat_demand_cooling_setpoint(setpoint)
+
+    assert remeha_modbus_unit.holding[260] == raw
+    assert monitoring.rc_heat_demand_cooling_setpoint == setpoint
