@@ -274,3 +274,65 @@ class MainControlMonitoring(RemehaComponent):
         return (
             f"{prefix}{(self.current_error >> 8):02d}.{(self.current_error & int('00ff', 16)):02d}"
         )
+
+    async def async_set_rc_modbus_mapping(self, mapping: ModbusMapping) -> None:
+        """Configure the modbus register mapping.
+
+        This exists mostly to support Siemens BMS systems.
+        """
+
+        await self.write("rc_modbus_mapping", mapping)
+
+    async def async_set_rc_remote_control_type(self, control_type: RemoteControlType) -> None:
+        """Set the required type of remote control."""
+
+        await self.write("rc_remote_control_type", control_type)
+
+    async def async_set_rc_heat_demand(self, demand_type: RemoteHeatDemandType) -> None:
+        """Set the requested heat demand type.
+
+        Set to `RemoteHeatDemandType.NONE` to turn it off.
+
+        Args:
+            demand_type (RemoteHeatDemandType): The heat demand type.
+
+        """
+
+        await self.write("rc_heat_demand", demand_type)
+
+    async def async_set_rc_heat_demand_power_setpoint(self, percentage: int) -> None:
+        """Set the power output percentage.
+
+        Args:
+            percentage (int): An integer value between 0 and 100
+
+        Raises:
+            `ValueError`: If `percentage` contains an illegal value.
+
+        """
+
+        await self.write("rc_heat_demand_power_setpoint", percentage)
+
+    async def async_set_rc_heat_demand_heating_setpoint(self, setpoint: float) -> None:
+        """Set the heating setpoint.
+
+        Before setting this, ensure that `rc_heat_demand` is set to `HEATING`.
+
+        Args:
+            setpoint (float): The heating target temperature in °C.
+
+        """
+
+        await self.write("rc_heat_demand_heating_setpoint", setpoint)
+
+    async def async_set_rc_heat_demand_cooling_setpoint(self, setpoint: float) -> None:
+        """Set the cooling setpoint.
+
+        Before setting this, ensure that `rc_heat_demand` is set to `COOLING`.
+
+        Args:
+            setpoint (float): The cooling target temperature in °C.
+
+        """
+
+        await self.write("rc_heat_demand_cooling_setpoint", setpoint)
