@@ -78,6 +78,9 @@ To create a new API instance, provide the `ModbusUnit` instance to the `GTW08` c
 ### Appliance
 The connected Remeha appliance can be retrieved using `GTW08.appliance`.
 
+### Main Control Monitoring
+Appliance level control- and monitoring parameters are available through `GTW08.main_control_monitoring`.
+
 ### ClimateZone
 Zones, as they are configured in the Remeha appliance are exposed as `ClimateZone` instances
 and can be retrieved using `GTW08.zones`.
