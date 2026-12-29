@@ -315,7 +315,7 @@ class MainControlMonitoring(RemehaComponent):
 
         if demand_type not in accepted_values:
             raise ValueError(
-                f"Invalid heat demand type. Expected one of [{','.join(accepted_values)}], got {demand_type.name}"
+                f"Invalid heat demand type. Expected one of [{','.join(t.name for t in accepted_values)}], got {demand_type.name}"
             )
 
         await self.write("rc_heat_demand", demand_type)
