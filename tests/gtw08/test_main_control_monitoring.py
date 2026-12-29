@@ -346,7 +346,7 @@ async def test_async_set_rc_heat_demand_heating_setpoint(
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     ("setpoint", "raw"),
-    [pytest.param(22.5, 2250, id="fraction"), pytest.param(25.0, 2500, id="whole")],
+    [pytest.param(22.5, 2250, id="fraction"), pytest.param(20.0, 2000, id="whole")],
 )
 async def test_async_set_rc_heat_demand_cooling_setpoint(
     remeha_modbus_unit: MockModbusUnit, setpoint: float, raw: int

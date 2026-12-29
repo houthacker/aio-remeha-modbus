@@ -671,14 +671,13 @@ class ClimateZone(RemehaComponent):  # ruff: ignore[too-many-public-methods]
         This is to ensure unknown zone types won't get a flow temperature they can't handle.
         """
 
-        max_setpoint = self._max_flow_temp_setpoint
         if self.is_central_heating():
-            return max_setpoint or Limits.CH_MAX_TEMP
+            return Limits.CH_MAX_TEMP
 
         if self.is_domestic_hot_water():
-            return max_setpoint or Limits.DHW_MAX_TEMP
+            return Limits.DHW_MAX_TEMP
 
-        return max_setpoint or min(Limits.CH_MAX_TEMP, Limits.DHW_MAX_TEMP)
+        return min(Limits.CH_MAX_TEMP, Limits.DHW_MAX_TEMP)
 
     @property
     def min_temp(self) -> float:
@@ -832,6 +831,12 @@ class ClimateZone(RemehaComponent):  # ruff: ignore[too-many-public-methods]
         """Write the `EVENING` room setpoint."""
 
         await self.write("room_cooling_setpoint_5", value)
+
+    async def async_set_max_setpoint(self, value: float) -> None:
+        """Write the maximum setpoint for this zone."""
+
+        if self.is_central_heating():
+            await self.write("m")
 
     async def async_set_heating_curve_slope(self, value: float) -> None:
         """Write the slope of the heating curve (parameter CP230)."""
