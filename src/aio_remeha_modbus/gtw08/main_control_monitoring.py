@@ -291,12 +291,32 @@ class MainControlMonitoring(RemehaComponent):
     async def async_set_rc_heat_demand(self, demand_type: RemoteHeatDemandType) -> None:
         """Set the requested heat demand type.
 
-        Set to `RemoteHeatDemandType.NONE` to turn it off.
+        Set to `RemoteHeatDemandType.NONE` to turn it off. Attempting to set a heat
+        demand type that doesn't match with `self.rc_modbus_mapping` results in a `ValueError`.
 
         Args:
             demand_type (RemoteHeatDemandType): The heat demand type.
 
+        Raises:
+            `ValueError`: If a value is provided that does not match the current
+                modbus mapping.
+
         """
+
+        accepted_values = (
+            [RemoteHeatDemandType.NONE, RemoteHeatDemandType.HEATING, RemoteHeatDemandType.COOLING]
+            if self.rc_modbus_mapping is ModbusMapping.DEFAULT
+            else [
+                RemoteHeatDemandType.NONE,
+                RemoteHeatDemandType.COOLING_SIEMENS,
+                RemoteHeatDemandType.HEATING_SIEMENS,
+            ]
+        )
+
+        if demand_type not in accepted_values:
+            raise ValueError(
+                f"Invalid heat demand type. Expected one of [{','.join(accepted_values)}], got {demand_type.name}"
+            )
 
         await self.write("rc_heat_demand", demand_type)
 
