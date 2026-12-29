@@ -25,6 +25,9 @@ from aio_remeha_modbus.gtw08.climate_zone import (
     is_domestic_hot_water,
 )
 from aio_remeha_modbus.gtw08.const import (
+    MAX_CH_FLOW_TEMPERATURE_SETPOINT,
+    MAX_DHW_FLOW_TEMPERATURE_SETPOINT,
+    MIN_FLOW_TEMPERATURE_SETPOINT,
     REMEHA_ZONE_RESERVED_REGISTERS,
     Limits,
     Weekday,
@@ -1021,6 +1024,87 @@ async def test_climate_zone_set_heating_curve_base_out_of_range(
         await getattr(zone, setter)(value)
 
     assert unit.holding == before
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("zone_index", "value"),
+    [
+        pytest.param(0, MIN_FLOW_TEMPERATURE_SETPOINT, id="ch_min"),
+        pytest.param(0, MAX_CH_FLOW_TEMPERATURE_SETPOINT, id="ch_max"),
+        pytest.param(1, MIN_FLOW_TEMPERATURE_SETPOINT, id="dhw_min"),
+        pytest.param(1, MAX_DHW_FLOW_TEMPERATURE_SETPOINT, id="dhw_max"),
+    ],
+)
+async def test_climate_zone_set_flow_max_setpoint_limits(
+    gtw_08: GTW08, zone_index: int, value: float
+):
+    """Test that the hard limits of the flow temperature are writable setpoints."""
+
+    zone = gtw_08.zones[zone_index]
+    unit = get_modbus_unit(gtw_08)
+
+    await zone.async_set_flow_max_setpoint(value)
+
+    register = 672 + zone_index * REMEHA_ZONE_RESERVED_REGISTERS
+    assert unit.holding[register] == round(value * 100)
+    await zone.async_update()
+    assert zone.flow_max_setpoint == value
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("zone_index", "value"),
+    [
+        pytest.param(0, MIN_FLOW_TEMPERATURE_SETPOINT - 0.1, id="ch_below_min"),
+        pytest.param(1, MIN_FLOW_TEMPERATURE_SETPOINT - 0.1, id="dhw_below_min"),
+        pytest.param(0, MAX_CH_FLOW_TEMPERATURE_SETPOINT + 0.1, id="ch_above_max"),
+        pytest.param(1, MAX_DHW_FLOW_TEMPERATURE_SETPOINT + 0.1, id="dhw_above_max"),
+    ],
+)
+async def test_climate_zone_set_flow_max_setpoint_out_of_range(
+    gtw_08: GTW08, zone_index: int, value: float
+):
+    """Test that flow temperatures outside the hard limits are refused and not written."""
+
+    zone = gtw_08.zones[zone_index]
+    unit = get_modbus_unit(gtw_08)
+    before = dict(unit.holding)
+
+    with pytest.raises(ValueError, match=r"\S"):
+        await zone.async_set_flow_max_setpoint(value)
+
+    assert unit.holding == before
+
+
+@pytest.mark.asyncio
+async def test_climate_zone_set_flow_max_setpoint_ch_above_dhw_max(gtw_08: GTW08):
+    """Test that a CH zone accepts flow temperatures above the DHW hard maximum."""
+
+    zone = gtw_08.zones[0]
+    unit = get_modbus_unit(gtw_08)
+    value = MAX_DHW_FLOW_TEMPERATURE_SETPOINT + 5.0
+
+    await zone.async_set_flow_max_setpoint(value)
+
+    assert unit.holding[672] == round(value * 100)
+
+
+@pytest.mark.asyncio
+async def test_climate_zone_set_flow_max_setpoint_unknown_type_only_enforces_min(
+    gtw_08: GTW08,
+):
+    """Test that a zone that is neither CH nor DHW only enforces the hard minimum."""
+
+    zone = gtw_08.zones[1]
+    unit = get_modbus_unit(gtw_08)
+    update_raw_data(gtw_08, (640 + _DHW_ZONE_OFFSET, ClimateZoneType.SWIMMING_POOL))
+    await zone.async_update()
+
+    await zone.async_set_flow_max_setpoint(MAX_CH_FLOW_TEMPERATURE_SETPOINT)
+
+    register = 672 + _DHW_ZONE_OFFSET
+    assert unit.holding[register] == round(MAX_CH_FLOW_TEMPERATURE_SETPOINT * 100)
 
 
 @pytest.mark.asyncio
