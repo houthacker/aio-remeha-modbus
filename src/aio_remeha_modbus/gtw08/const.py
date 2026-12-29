@@ -366,6 +366,15 @@ PV_EFFICIENCY_TABLE = {
     },
 }
 
+MIN_FLOW_TEMPERATURE_SETPOINT: Final[float] = 7.0
+"""The lower limit of the flow temperature for both CH and DHW climates."""
+
+MAX_CH_FLOW_TEMPERATURE_SETPOINT: Final[float] = 90.0
+"""The upper limit of the flow temperature setpoint for CH climates."""
+
+MAX_DHW_FLOW_TEMPERATURE_SETPOINT: Final[float] = 75.0
+"""The upper limit of the flow temperature setpoint for DHW climates."""
+
 
 class Limits(float, Enum):
     """Forced limits users must not exceed."""

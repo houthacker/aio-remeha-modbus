@@ -11,6 +11,9 @@ from modbus_connection import ModbusUnit
 from modbus_connection.model import boolean, enum, repeating_group, string
 
 from aio_remeha_modbus.gtw08.const import (
+    MAX_CH_FLOW_TEMPERATURE_SETPOINT,
+    MAX_DHW_FLOW_TEMPERATURE_SETPOINT,
+    MIN_FLOW_TEMPERATURE_SETPOINT,
     REMEHA_MAX_SPAN,
     REMEHA_TIME_PROGRAM_RESERVED_REGISTERS,
     REMEHA_ZONE_RESERVED_REGISTERS,
@@ -302,10 +305,10 @@ class ClimateZone(RemehaComponent):  # ruff: ignore[too-many-public-methods]
     dhw_holiday_setpoint = uint16(address=667, scale=0.01, writable=True, unit="°C")
     """The setpoint for DHW in holiday mode"""
 
-    _max_flow_temp_setpoint = uint16(address=672, scale=0.01, writable=True, unit="°C")
+    flow_max_setpoint = uint16(address=672, scale=0.01, writable=True, unit="°C")
     """The maximum flow temperature setpoint.
     Validation requires more context than a ``WriteValidator`` provides,
-    so validation is done in ``ClimateZone.async_set_max_temp()``.
+    so validation is done in ``ClimateZone.async_set_flow_max_setpoint()``.
     """
 
     heating_curve_slope = uint8(address=674, scale=0.1, writable=True)
@@ -832,11 +835,34 @@ class ClimateZone(RemehaComponent):  # ruff: ignore[too-many-public-methods]
 
         await self.write("room_cooling_setpoint_5", value)
 
-    async def async_set_max_setpoint(self, value: float) -> None:
-        """Write the maximum setpoint for this zone."""
+    async def async_set_flow_max_setpoint(self, value: float) -> None:
+        """Write the maximum setpoint of the flow temperature.
 
-        if self.is_central_heating():
-            await self.write("m")
+        Args:
+            value (float): The maximum flow temperature setpoint.
+
+        Raises:
+            `ValueError`: If the given value exceeds the hard maximum for this zone type,
+                or if it falls below the hard minimum.
+
+        """
+
+        if value < MIN_FLOW_TEMPERATURE_SETPOINT:
+            raise ValueError(
+                f"Provided maximum flow temperature {value} falls below its hard minimum of {MIN_FLOW_TEMPERATURE_SETPOINT}."
+            )
+
+        if self.is_central_heating() and value > MAX_CH_FLOW_TEMPERATURE_SETPOINT:
+            raise ValueError(
+                f"Provided maximum flow temperature {value} exceeds its hard maximum of {MAX_CH_FLOW_TEMPERATURE_SETPOINT}."
+            )
+
+        if self.is_domestic_hot_water() and value > MAX_DHW_FLOW_TEMPERATURE_SETPOINT:
+            raise ValueError(
+                f"Provided maximum flow temperature {value} exceeds its hard maximum of {MAX_DHW_FLOW_TEMPERATURE_SETPOINT}."
+            )
+
+        await self.write("flow_max_setpoint", value)
 
     async def async_set_heating_curve_slope(self, value: float) -> None:
         """Write the slope of the heating curve (parameter CP230)."""
