@@ -9,7 +9,7 @@ from modbus_connection.model import CoilField, DiscreteInputField, RegisterField
 from aio_remeha_modbus.gtw08.const import REMEHA_MAX_SPAN
 from aio_remeha_modbus.gtw08.model import RemehaComponent
 from aio_remeha_modbus.gtw08.system_discovery_table import DeviceBoard
-from aio_remeha_modbus.helpers.fields import int16, uint8, uint16
+from aio_remeha_modbus.helpers.fields import float10_range, int16, uint8, uint16
 from aio_remeha_modbus.helpers.validation import in_range
 
 _LOGGER = logging.getLogger(__name__)
@@ -182,7 +182,9 @@ class MainControlMonitoring(RemehaComponent):
     rc_heat_demand_power_setpoint = uint8(address=256, writable=in_range(range(101)), unit="%")
     """External Remote Management: power percentage setpoint."""
 
-    rc_heat_demand_heating_setpoint = uint16(address=257, scale=0.01, writable=True, unit="°C")
+    rc_heat_demand_heating_setpoint = uint16(
+        address=257, scale=0.01, writable=float10_range(20.0, 75.0), unit="°C"
+    )
     """External Remote Management: heating setpoint."""
 
     rc_remote_control_type = enum(address=258, enum_type=RemoteControlType, writable=True)
@@ -191,7 +193,9 @@ class MainControlMonitoring(RemehaComponent):
     rc_heat_demand = enum(address=259, enum_type=RemoteHeatDemandType, writable=True)
     """External Remote Management: the remote controlled operating mode."""
 
-    rc_heat_demand_cooling_setpoint = int16(address=260, scale=0.01, writable=True)
+    rc_heat_demand_cooling_setpoint = int16(
+        address=260, scale=0.01, writable=float10_range(11.0, 23.0)
+    )
     """External Remote Management: cooling setpoint."""
 
     demand_status = flags(address=275, flag_type=ApplianceDemandStatus)

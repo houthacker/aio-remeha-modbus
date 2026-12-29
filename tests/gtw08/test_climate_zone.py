@@ -1145,7 +1145,7 @@ async def test_heat_pump_boiler_limits(gtw_08: GTW08):
 
     assert (gtw_08.zones[0].min_temp, gtw_08.zones[0].max_temp) == (
         Limits.DHW_MIN_TEMP,
-        75.0,
+        Limits.DHW_MAX_TEMP,
     )
 
 
