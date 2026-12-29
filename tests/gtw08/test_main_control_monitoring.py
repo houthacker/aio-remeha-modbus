@@ -223,19 +223,77 @@ async def test_async_set_rc_remote_control_type(
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    "demand_type",
-    [pytest.param(t, id=t.name) for t in RemoteHeatDemandType],
+    ("mapping", "demand_type"),
+    [
+        pytest.param(m, t, id=f"{m.name}-{t.name}")
+        for m, accepted in (
+            (
+                ModbusMapping.DEFAULT,
+                (
+                    RemoteHeatDemandType.NONE,
+                    RemoteHeatDemandType.HEATING,
+                    RemoteHeatDemandType.COOLING,
+                ),
+            ),
+            (
+                ModbusMapping.SIEMENS_COMPATIBILITY,
+                (
+                    RemoteHeatDemandType.NONE,
+                    RemoteHeatDemandType.COOLING_SIEMENS,
+                    RemoteHeatDemandType.HEATING_SIEMENS,
+                ),
+            ),
+        )
+        for t in accepted
+    ],
 )
 async def test_async_set_rc_heat_demand(
-    remeha_modbus_unit: MockModbusUnit, demand_type: RemoteHeatDemandType
+    remeha_modbus_unit: MockModbusUnit, mapping: ModbusMapping, demand_type: RemoteHeatDemandType
 ):
     """Test that the heat demand type is written to register 259."""
 
     monitoring = MainControlMonitoring(remeha_modbus_unit)
+    await monitoring.async_set_rc_modbus_mapping(mapping)
     await monitoring.async_set_rc_heat_demand(demand_type)
 
     assert remeha_modbus_unit.holding[259] == demand_type.value
     assert monitoring.rc_heat_demand == demand_type
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("mapping", "demand_type"),
+    [
+        pytest.param(
+            ModbusMapping.DEFAULT,
+            RemoteHeatDemandType.COOLING_SIEMENS,
+            id="DEFAULT-COOLING_SIEMENS",
+        ),
+        pytest.param(
+            ModbusMapping.DEFAULT,
+            RemoteHeatDemandType.HEATING_SIEMENS,
+            id="DEFAULT-HEATING_SIEMENS",
+        ),
+        pytest.param(
+            ModbusMapping.SIEMENS_COMPATIBILITY, RemoteHeatDemandType.HEATING, id="SIEMENS-HEATING"
+        ),
+        pytest.param(
+            ModbusMapping.SIEMENS_COMPATIBILITY, RemoteHeatDemandType.COOLING, id="SIEMENS-COOLING"
+        ),
+    ],
+)
+async def test_async_set_rc_heat_demand_rejects_invalid_type(
+    remeha_modbus_unit: MockModbusUnit, mapping: ModbusMapping, demand_type: RemoteHeatDemandType
+):
+    """Test that a demand type that doesn't match the modbus mapping is rejected without writing."""
+
+    monitoring = MainControlMonitoring(remeha_modbus_unit)
+    await monitoring.async_set_rc_modbus_mapping(mapping)
+
+    with pytest.raises(ValueError, match=demand_type.name):
+        await monitoring.async_set_rc_heat_demand(demand_type)
+
+    assert remeha_modbus_unit.holding[259] == 0
 
 
 @pytest.mark.asyncio
