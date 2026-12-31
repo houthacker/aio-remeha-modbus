@@ -331,16 +331,16 @@ async def test_async_set_power_setpoint_override_rejects_out_of_range(
     ("setpoint", "raw"),
     [pytest.param(20.0, 2000, id="whole"), pytest.param(20.5, 2050, id="fraction")],
 )
-async def test_async_set_rc_heat_demand_heating_setpoint(
+async def test_async_set_heating_flow_setpoint_override(
     remeha_modbus_unit: MockModbusUnit, setpoint: float, raw: int
 ):
     """Test that the heating setpoint is scaled to hundredths in register 257."""
 
     monitoring = MainControlMonitoring(remeha_modbus_unit)
-    await monitoring.async_set_rc_heat_demand_heating_setpoint(setpoint)
+    await monitoring.async_set_heating_flow_setpoint_override(setpoint)
 
     assert remeha_modbus_unit.holding[257] == raw
-    assert monitoring.rc_heat_demand_heating_setpoint == setpoint
+    assert monitoring.heating_flow_setpoint_override == setpoint
 
 
 @pytest.mark.asyncio
