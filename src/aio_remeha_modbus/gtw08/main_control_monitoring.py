@@ -161,7 +161,7 @@ class MainControlMonitoring(RemehaComponent):
 
     restrictions_by_gtw_version: dict[int, set[str]] = {
         0x0100: {
-            "rc_heat_demand_power_setpoint",
+            "power_setpoint_override",
             "rc_heat_demand_heating_setpoint",
             "rc_remote_control_type",
             "rc_heat_demand",
@@ -179,7 +179,7 @@ class MainControlMonitoring(RemehaComponent):
     rc_modbus_mapping = enum(address=12, enum_type=ModbusMapping, writable=True)
     """The mapping of the remote controlled heat demand values."""
 
-    rc_heat_demand_power_setpoint = uint8(address=256, writable=in_range(range(101)), unit="%")
+    power_setpoint_override = uint8(address=256, writable=in_range(range(101)), unit="%")
     """External Remote Management: power percentage setpoint."""
 
     rc_heat_demand_heating_setpoint = uint16(
@@ -324,7 +324,7 @@ class MainControlMonitoring(RemehaComponent):
 
         await self.write("rc_heat_demand", demand_type)
 
-    async def async_set_rc_heat_demand_power_setpoint(self, percentage: int) -> None:
+    async def async_set_power_setpoint_override(self, percentage: int) -> None:
         """Set the power output percentage.
 
         Args:
@@ -335,7 +335,7 @@ class MainControlMonitoring(RemehaComponent):
 
         """
 
-        await self.write("rc_heat_demand_power_setpoint", percentage)
+        await self.write("power_setpoint_override", percentage)
 
     async def async_set_rc_heat_demand_heating_setpoint(self, setpoint: float) -> None:
         """Set the heating setpoint.

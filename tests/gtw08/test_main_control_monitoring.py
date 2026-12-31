@@ -298,22 +298,22 @@ async def test_async_set_rc_heat_demand_rejects_invalid_type(
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("percentage", [0, 50, 100], ids=["zero", "half", "max"])
-async def test_async_set_rc_heat_demand_power_setpoint(
+async def test_async_set_power_setpoint_override(
     remeha_modbus_unit: MockModbusUnit, percentage: int
 ):
     """Test that the power setpoint is written to the low byte of register 256."""
 
     remeha_modbus_unit.holding[256] = 0xFF00  # high byte must survive the merge
     monitoring = MainControlMonitoring(remeha_modbus_unit)
-    await monitoring.async_set_rc_heat_demand_power_setpoint(percentage)
+    await monitoring.async_set_power_setpoint_override(percentage)
 
     assert remeha_modbus_unit.holding[256] == 0xFF00 | percentage
-    assert monitoring.rc_heat_demand_power_setpoint == percentage
+    assert monitoring.power_setpoint_override == percentage
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("percentage", [-1, 101], ids=["negative", "too-high"])
-async def test_async_set_rc_heat_demand_power_setpoint_rejects_out_of_range(
+async def test_async_set_power_setpoint_override_rejects_out_of_range(
     remeha_modbus_unit: MockModbusUnit, percentage: int
 ):
     """Test that a percentage outside 0-100 is rejected without writing."""
@@ -321,7 +321,7 @@ async def test_async_set_rc_heat_demand_power_setpoint_rejects_out_of_range(
     monitoring = MainControlMonitoring(remeha_modbus_unit)
 
     with pytest.raises(ValueError):
-        await monitoring.async_set_rc_heat_demand_power_setpoint(percentage)
+        await monitoring.async_set_power_setpoint_override(percentage)
 
     assert remeha_modbus_unit.holding[256] == 0
 
