@@ -247,17 +247,17 @@ async def test_async_set_remote_control_type(
         for t in accepted
     ],
 )
-async def test_async_set_rc_heat_demand(
+async def test_async_set_heat_demand_type(
     remeha_modbus_unit: MockModbusUnit, mapping: ModbusMapping, demand_type: RemoteHeatDemandType
 ):
     """Test that the heat demand type is written to register 259."""
 
     monitoring = MainControlMonitoring(remeha_modbus_unit)
     await monitoring.async_set_rc_modbus_mapping(mapping)
-    await monitoring.async_set_rc_heat_demand(demand_type)
+    await monitoring.async_set_heat_demand_type(demand_type)
 
     assert remeha_modbus_unit.holding[259] == demand_type.value
-    assert monitoring.rc_heat_demand == demand_type
+    assert monitoring.heat_demand_type == demand_type
 
 
 @pytest.mark.asyncio
@@ -282,7 +282,7 @@ async def test_async_set_rc_heat_demand(
         ),
     ],
 )
-async def test_async_set_rc_heat_demand_rejects_invalid_type(
+async def test_async_set_heat_demand_type_rejects_invalid_type(
     remeha_modbus_unit: MockModbusUnit, mapping: ModbusMapping, demand_type: RemoteHeatDemandType
 ):
     """Test that a demand type that doesn't match the modbus mapping is rejected without writing."""
@@ -291,7 +291,7 @@ async def test_async_set_rc_heat_demand_rejects_invalid_type(
     await monitoring.async_set_rc_modbus_mapping(mapping)
 
     with pytest.raises(ValueError, match=demand_type.name):
-        await monitoring.async_set_rc_heat_demand(demand_type)
+        await monitoring.async_set_heat_demand_type(demand_type)
 
     assert remeha_modbus_unit.holding[259] == 0
 

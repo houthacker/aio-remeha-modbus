@@ -164,7 +164,7 @@ class MainControlMonitoring(RemehaComponent):
             "power_setpoint_override",
             "heating_flow_setpoint_override",
             "remote_control_type",
-            "rc_heat_demand",
+            "heat_demand_type",
             "demand_status",
             "current_error",
             "error_priority",
@@ -190,7 +190,7 @@ class MainControlMonitoring(RemehaComponent):
     remote_control_type = enum(address=258, enum_type=RemoteControlType, writable=True)
     """External Remote Management: the configured type of remote control."""
 
-    rc_heat_demand = enum(address=259, enum_type=RemoteHeatDemandType, writable=True)
+    heat_demand_type = enum(address=259, enum_type=RemoteHeatDemandType, writable=True)
     """External Remote Management: the remote controlled operating mode."""
 
     rc_heat_demand_cooling_setpoint = int16(
@@ -292,7 +292,7 @@ class MainControlMonitoring(RemehaComponent):
 
         await self.write("remote_control_type", control_type)
 
-    async def async_set_rc_heat_demand(self, demand_type: RemoteHeatDemandType) -> None:
+    async def async_set_heat_demand_type(self, demand_type: RemoteHeatDemandType) -> None:
         """Set the requested heat demand type.
 
         Set to `RemoteHeatDemandType.NONE` to turn it off. Attempting to set a heat
@@ -322,7 +322,7 @@ class MainControlMonitoring(RemehaComponent):
                 f"Invalid heat demand type. Expected one of [{','.join(t.name for t in accepted_values)}], got {demand_type.name}"
             )
 
-        await self.write("rc_heat_demand", demand_type)
+        await self.write("heat_demand_type", demand_type)
 
     async def async_set_power_setpoint_override(self, percentage: int) -> None:
         """Set the power output percentage.
@@ -340,7 +340,7 @@ class MainControlMonitoring(RemehaComponent):
     async def async_set_heating_flow_setpoint_override(self, setpoint: float) -> None:
         """Set the heating setpoint.
 
-        Before setting this, ensure that `rc_heat_demand` is set to `HEATING`.
+        Before setting this, ensure that `heat_demand_type` is set to `HEATING`.
 
         Args:
             setpoint (float): The heating target temperature in °C.
@@ -352,7 +352,7 @@ class MainControlMonitoring(RemehaComponent):
     async def async_set_rc_heat_demand_cooling_setpoint(self, setpoint: float) -> None:
         """Set the cooling setpoint.
 
-        Before setting this, ensure that `rc_heat_demand` is set to `COOLING`.
+        Before setting this, ensure that `heat_demand_type` is set to `COOLING`.
 
         Args:
             setpoint (float): The cooling target temperature in °C.
