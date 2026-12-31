@@ -170,7 +170,7 @@ class MainControlMonitoring(RemehaComponent):
             "error_priority",
             "monitoring_status",
         },
-        0x0102: {"rc_modbus_mapping", "rc_heat_demand_cooling_setpoint"},
+        0x0102: {"rc_modbus_mapping", "cooling_flow_setpoint_override"},
     }
 
     max_span = REMEHA_MAX_SPAN
@@ -193,7 +193,7 @@ class MainControlMonitoring(RemehaComponent):
     heat_demand_type = enum(address=259, enum_type=RemoteHeatDemandType, writable=True)
     """External Remote Management: the remote controlled operating mode."""
 
-    rc_heat_demand_cooling_setpoint = int16(
+    cooling_flow_setpoint_override = int16(
         address=260, scale=0.01, writable=float10_range(11.0, 23.0)
     )
     """External Remote Management: cooling setpoint."""
@@ -349,7 +349,7 @@ class MainControlMonitoring(RemehaComponent):
 
         await self.write("heating_flow_setpoint_override", setpoint)
 
-    async def async_set_rc_heat_demand_cooling_setpoint(self, setpoint: float) -> None:
+    async def async_set_cooling_flow_setpoint_override(self, setpoint: float) -> None:
         """Set the cooling setpoint.
 
         Before setting this, ensure that `heat_demand_type` is set to `COOLING`.
@@ -359,4 +359,4 @@ class MainControlMonitoring(RemehaComponent):
 
         """
 
-        await self.write("rc_heat_demand_cooling_setpoint", setpoint)
+        await self.write("cooling_flow_setpoint_override", setpoint)

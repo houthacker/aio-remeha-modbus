@@ -348,13 +348,13 @@ async def test_async_set_heating_flow_setpoint_override(
     ("setpoint", "raw"),
     [pytest.param(22.5, 2250, id="fraction"), pytest.param(20.0, 2000, id="whole")],
 )
-async def test_async_set_rc_heat_demand_cooling_setpoint(
+async def test_async_set_cooling_flow_setpoint_override(
     remeha_modbus_unit: MockModbusUnit, setpoint: float, raw: int
 ):
     """Test that the cooling setpoint is scaled to hundredths in register 260."""
 
     monitoring = MainControlMonitoring(remeha_modbus_unit)
-    await monitoring.async_set_rc_heat_demand_cooling_setpoint(setpoint)
+    await monitoring.async_set_cooling_flow_setpoint_override(setpoint)
 
     assert remeha_modbus_unit.holding[260] == raw
-    assert monitoring.rc_heat_demand_cooling_setpoint == setpoint
+    assert monitoring.cooling_flow_setpoint_override == setpoint
