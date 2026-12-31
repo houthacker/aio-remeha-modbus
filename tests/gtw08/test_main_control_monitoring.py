@@ -209,16 +209,16 @@ async def test_async_set_rc_modbus_mapping(
     "control_type",
     [pytest.param(t, id=t.name) for t in RemoteControlType],
 )
-async def test_async_set_rc_remote_control_type(
+async def test_async_set_remote_control_type(
     remeha_modbus_unit: MockModbusUnit, control_type: RemoteControlType
 ):
     """Test that the remote control type is written to register 258."""
 
     monitoring = MainControlMonitoring(remeha_modbus_unit)
-    await monitoring.async_set_rc_remote_control_type(control_type)
+    await monitoring.async_set_remote_control_type(control_type)
 
     assert remeha_modbus_unit.holding[258] == control_type.value
-    assert monitoring.rc_remote_control_type == control_type
+    assert monitoring.remote_control_type == control_type
 
 
 @pytest.mark.asyncio

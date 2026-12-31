@@ -163,7 +163,7 @@ class MainControlMonitoring(RemehaComponent):
         0x0100: {
             "power_setpoint_override",
             "heating_flow_setpoint_override",
-            "rc_remote_control_type",
+            "remote_control_type",
             "rc_heat_demand",
             "demand_status",
             "current_error",
@@ -187,7 +187,7 @@ class MainControlMonitoring(RemehaComponent):
     )
     """External Remote Management: heating setpoint."""
 
-    rc_remote_control_type = enum(address=258, enum_type=RemoteControlType, writable=True)
+    remote_control_type = enum(address=258, enum_type=RemoteControlType, writable=True)
     """External Remote Management: the configured type of remote control."""
 
     rc_heat_demand = enum(address=259, enum_type=RemoteHeatDemandType, writable=True)
@@ -287,10 +287,10 @@ class MainControlMonitoring(RemehaComponent):
 
         await self.write("rc_modbus_mapping", mapping)
 
-    async def async_set_rc_remote_control_type(self, control_type: RemoteControlType) -> None:
+    async def async_set_remote_control_type(self, control_type: RemoteControlType) -> None:
         """Set the required type of remote control."""
 
-        await self.write("rc_remote_control_type", control_type)
+        await self.write("remote_control_type", control_type)
 
     async def async_set_rc_heat_demand(self, demand_type: RemoteHeatDemandType) -> None:
         """Set the requested heat demand type.
