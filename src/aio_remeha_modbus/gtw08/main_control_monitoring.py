@@ -170,13 +170,13 @@ class MainControlMonitoring(RemehaComponent):
             "error_priority",
             "monitoring_status",
         },
-        0x0102: {"rc_modbus_mapping", "cooling_flow_setpoint_override"},
+        0x0102: {"modbus_mapping", "cooling_flow_setpoint_override"},
     }
 
     max_span = REMEHA_MAX_SPAN
     register_ranges = ((12, 12), (256, 260), (272, 280), (288, 304), (340, 342), (350, 350))
 
-    rc_modbus_mapping = enum(address=12, enum_type=ModbusMapping, writable=True)
+    modbus_mapping = enum(address=12, enum_type=ModbusMapping, writable=True)
     """The mapping of the remote controlled heat demand values."""
 
     power_setpoint_override = uint8(address=256, writable=in_range(range(101)), unit="%")
@@ -279,13 +279,13 @@ class MainControlMonitoring(RemehaComponent):
             f"{prefix}{(self.current_error >> 8):02d}.{(self.current_error & int('00ff', 16)):02d}"
         )
 
-    async def async_set_rc_modbus_mapping(self, mapping: ModbusMapping) -> None:
+    async def async_set_modbus_mapping(self, mapping: ModbusMapping) -> None:
         """Configure the modbus register mapping.
 
         This exists mostly to support Siemens BMS systems.
         """
 
-        await self.write("rc_modbus_mapping", mapping)
+        await self.write("modbus_mapping", mapping)
 
     async def async_set_remote_control_type(self, control_type: RemoteControlType) -> None:
         """Set the required type of remote control."""
@@ -296,7 +296,7 @@ class MainControlMonitoring(RemehaComponent):
         """Set the requested heat demand type.
 
         Set to `RemoteHeatDemandType.NONE` to turn it off. Attempting to set a heat
-        demand type that doesn't match with `self.rc_modbus_mapping` results in a `ValueError`.
+        demand type that doesn't match with `self.modbus_mapping` results in a `ValueError`.
 
         Args:
             demand_type (RemoteHeatDemandType): The heat demand type.
@@ -309,7 +309,7 @@ class MainControlMonitoring(RemehaComponent):
 
         accepted_values = (
             [RemoteHeatDemandType.NONE, RemoteHeatDemandType.HEATING, RemoteHeatDemandType.COOLING]
-            if self.rc_modbus_mapping is ModbusMapping.DEFAULT
+            if self.modbus_mapping is ModbusMapping.DEFAULT
             else [
                 RemoteHeatDemandType.NONE,
                 RemoteHeatDemandType.COOLING_SIEMENS,
